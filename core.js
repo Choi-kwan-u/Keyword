@@ -25,7 +25,7 @@
   // 맨 뒤에만 올 수 있는 말: "멜라토닌 함유"는 되지만 "함유 멜라토닌"은 안 된다
   const TAIL = new Set(["함유", "포함", "추가", "첨가", "함량", "배합", "사용", "적용"]);
 
-  const CORE = "core", SUB = "sub", OFF = "off";
+  const CORE = "core", MUST = "must", SUB = "sub", OFF = "off";
 
   function classify(word) {
     if (SPEC.test(word) || MODIFIER.has(word) || TAIL.has(word)) return SUB;
@@ -73,12 +73,14 @@
   function generate(tokens, opts) {
     const o = Object.assign({ min: 2, max: 3, reorder: true, needCore: true, tailLast: true, limit: 5000 }, opts);
     const items = tokens.filter((x) => x.kind !== OFF);
+    const must = items.filter((x) => x.kind === MUST);   // 필수: 모든 검색어에 반드시 들어감
     const out = [];
     let total = 0;
     const hi = Math.min(o.max, items.length);
     for (let n = Math.max(1, o.min); n <= hi; n++) {
       for (const c of pick(items, n, o.reorder, 0, [], [])) {
-        if (o.needCore && !c.some((x) => x.kind === CORE)) continue;
+        if (must.length && !must.every((m) => c.includes(m))) continue;
+        if (o.needCore && !c.some((x) => x.kind === CORE || x.kind === MUST)) continue;
         if (o.tailLast && c.some((x, i) => TAIL.has(x.text) && i !== c.length - 1)) continue;
         if (o.tailLast && n === 1 && TAIL.has(c[0].text)) continue;
         total++;
@@ -88,7 +90,7 @@
     return { list: out, total };
   }
 
-  const api = { tokenize, generate, classify, CORE, SUB, OFF };
+  const api = { tokenize, generate, classify, CORE, MUST, SUB, OFF };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.KW = api;
 })(typeof window !== "undefined" ? window : globalThis);

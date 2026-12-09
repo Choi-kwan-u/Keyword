@@ -3,8 +3,8 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const LIMIT = 5000;
-  const NEXT = { core: "sub", sub: "off", off: "core" };
-  const KIND_LABEL = { core: "핵심", sub: "보조", off: "제외" };
+  const NEXT = { core: "must", must: "sub", sub: "off", off: "core" };
+  const KIND_LABEL = { core: "핵심", must: "필수", sub: "보조", off: "제외" };
 
   let tokens = [];          // [{text, kind, custom}]
   let list = [];            // 화면에 보이는 검색어
@@ -61,9 +61,13 @@
   function regen() {
     const r = KW.generate(tokens, opts());
     list = r.list.filter((k) => !removed.has(k));
+    const nMust = tokens.filter((t) => t.kind === "must").length;
     $("note").textContent = r.total > LIMIT
       ? "전체 " + r.total.toLocaleString() + "개 중 앞 " + LIMIT.toLocaleString() + "개만 표시 · 단어 수를 줄여보세요"
       : "";
+    $("empty").textContent = nMust > opts().max
+      ? "필수 단어가 " + nMust + "개인데 단어 수는 최대 " + opts().max + "개입니다. 필수를 줄이거나 단어 수를 늘리세요."
+      : "만들 수 있는 검색어가 없습니다. 핵심이나 필수 단어가 하나 이상 있는지 확인하세요.";
     renderList();
   }
 
