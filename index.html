@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>검색어 조합기</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>검색어 조합기</h1>
+    <p>상품명을 넣으면 단어를 골라 어순을 바꾼 검색어 목록을 만듭니다.</p>
+  </header>
+
+  <section class="card">
+    <label class="label" for="title">상품명</label>
+    <div class="input-row">
+      <input id="title" type="text" autocomplete="off" spellcheck="false"
+             placeholder="예: [닥터엘란] 멜라인굿 식물성 멜라토닌 5mg 함유 징코프로바이오 60정">
+      <button id="clear" class="ghost" type="button">지우기</button>
+    </div>
+  </section>
+
+  <section class="card" id="words-card" hidden>
+    <div class="row-between">
+      <span class="label">단어 <span class="hint">누르면 핵심 → 보조 → 제외 순으로 바뀝니다</span></span>
+      <div class="legend">
+        <span class="chip core static">핵심</span>
+        <span class="chip sub static">보조</span>
+        <span class="chip off static">제외</span>
+      </div>
+    </div>
+    <div id="chips" class="chips"></div>
+    <form id="add-form" class="add-row">
+      <input id="add" type="text" autocomplete="off" placeholder="단어 직접 추가 (예: 수면영양제)">
+      <button class="ghost" type="submit">추가</button>
+    </form>
+
+    <div class="options">
+      <label class="opt">단어 수
+        <select id="min"><option>1</option><option selected>2</option><option>3</option><option>4</option></select>
+        ~
+        <select id="max"><option>1</option><option>2</option><option selected>3</option><option>4</option></select>
+        개
+      </label>
+      <label class="opt"><input id="reorder" type="checkbox" checked> 어순 바꾼 것도 모두</label>
+      <label class="opt"><input id="needCore" type="checkbox" checked> 보조 단어끼리만 묶인 것 빼기</label>
+      <label class="opt"><input id="tailLast" type="checkbox" checked> ‘함유·포함’은 맨 뒤에만</label>
+    </div>
+  </section>
+
+  <section class="card" id="result-card" hidden>
+    <div class="row-between sticky">
+      <span class="label">검색어 <strong id="count">0</strong>개 <span id="note" class="hint"></span></span>
+      <div class="actions">
+        <button id="shuffle" class="ghost" type="button">섞기</button>
+        <button id="save" class="ghost" type="button">TXT 저장</button>
+        <button id="copy-comma" class="ghost" type="button">쉼표로 복사</button>
+        <button id="copy" class="primary" type="button">전체 복사</button>
+      </div>
+    </div>
+    <ul id="list" class="list"></ul>
+    <p id="empty" class="empty" hidden>만들 수 있는 검색어가 없습니다. 핵심 단어가 하나 이상 있는지 확인하세요.</p>
+  </section>
+</main>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="core.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
