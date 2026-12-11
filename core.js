@@ -90,7 +90,63 @@
     return { list: out, total };
   }
 
-  const api = { tokenize, generate, classify, CORE, MUST, SUB, OFF };
+  // ── 네이버 모바일 검색 URL ───────────────────────────────────────────────
+  // 관찰된 자동완성형 주소를 재현한다. ackey·acr 의 네이버 내부 의미나 서버
+  // 검증 규칙까지 확인한 것은 아니다. 모양만 맞춘 값이다.
+  const ACKEY_CHARS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+
+  // 0 ~ n-1 정수. 가능하면 crypto 로, 없으면 Math.random 으로.
+  function randInt(n) {
+    const c = typeof crypto !== "undefined" ? crypto : null;
+    if (c && c.getRandomValues) {
+      const a = new Uint32Array(1);
+      const limit = Math.floor(0xffffffff / n) * n;   // 나머지 편향 제거
+      let x;
+      do { c.getRandomValues(a); x = a[0]; } while (x >= limit);
+      return x % n;
+    }
+    return Math.floor(Math.random() * n);
+  }
+
+  // 8자리 영문·숫자. used(Set)를 주면 같은 생성 작업 안에서 중복을 피한다.
+  function ackey(used) {
+    let v;
+    do {
+      v = "";
+      for (let i = 0; i < 8; i++) v += ACKEY_CHARS[randInt(ACKEY_CHARS.length)];
+    } while (used && used.has(v));
+    if (used) used.add(v);
+    return v;
+  }
+
+  // searchUrl(query)                       -> where·query 만 (단순형)
+  // searchUrl(query, { full:true, ... })   -> sm·where·query·ackey·acq·acr·qdt (관찰 형식)
+  //   opts: { full, ackey, used, acq, acqPool, acr }
+  //   - ackey: 직접 지정. 없으면 생성(used 로 중복 회피)
+  //   - acq:   직접 지정. 없으면 acqPool 에서 랜덤. 둘 다 없으면 acq 생략
+  //   - acr:   직접 지정. 없으면 1~10 랜덤
+  function searchUrl(query, opts) {
+    const o = opts || {};
+    const u = new URL("https://m.search.naver.com/search.naver");
+    if (!o.full) {
+      u.searchParams.set("where", "m");
+      u.searchParams.set("query", query);
+      return u.toString();
+    }
+    u.searchParams.set("sm", "mtp_sug.top");
+    u.searchParams.set("where", "m");
+    u.searchParams.set("query", query);
+    u.searchParams.set("ackey", o.ackey || ackey(o.used));
+    const acq = o.acq != null && o.acq !== ""
+      ? o.acq
+      : (o.acqPool && o.acqPool.length ? o.acqPool[randInt(o.acqPool.length)] : "");
+    if (acq) u.searchParams.set("acq", acq);
+    u.searchParams.set("acr", String(o.acr != null ? o.acr : randInt(10) + 1));
+    u.searchParams.set("qdt", "0");
+    return u.toString();
+  }
+
+  const api = { tokenize, generate, classify, ackey, searchUrl, randInt, CORE, MUST, SUB, OFF };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   else root.KW = api;
 })(typeof window !== "undefined" ? window : globalThis);

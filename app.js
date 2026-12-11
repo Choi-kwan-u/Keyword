@@ -5,12 +5,36 @@
   const LIMIT = 5000;
   const KINDS = [["must", "필수"], ["core", "일반"], ["sub", "보조"], ["off", "제외"]];
 
-  // 네이버 모바일 통합검색 주소(검색어만 넣는다)
-  const searchUrl = (q) => "https://m.search.naver.com/search.naver?where=m&query=" + encodeURIComponent(q);
-
   let tokens = [];          // [{text, kind, custom, touched}]
   let list = [];            // 화면에 보이는 검색어
   let removed = new Set();  // 사용자가 지운 줄
+  let acqPool = [];         // 사용자가 넣은 acq 목록(한 줄에 하나)
+  let linkMap = new Map();  // 검색어 -> 네이버 모바일 검색 URL (ackey 등 배정 결과)
+
+  // acq 입력칸을 읽어 목록으로
+  function readAcq() {
+    acqPool = $("acq").value.split(/\n/).map((s) => s.trim()).filter(Boolean);
+  }
+
+  // 검색어마다 URL 을 만들어 둔다. ackey 는 이번 배치 안에서 유일하게,
+  // acq 는 목록에서 랜덤, acr 은 1~10 랜덤. ↗ 버튼과 '검색 링크 복사'가 같은 값을 쓰도록.
+  function buildLinks() {
+    const full = $("full").checked;
+    const used = new Set();
+    linkMap = new Map();
+    for (const k of list) {
+      linkMap.set(k, full ? KW.searchUrl(k, { full: true, used, acqPool }) : KW.searchUrl(k));
+    }
+  }
+
+  const searchUrl = (q) => linkMap.get(q) || KW.searchUrl(q);
+
+  // acq·전체형식만 바뀐 경우: 조합은 그대로 두고 링크만 다시 배정
+  function relink() {
+    readAcq();
+    buildLinks();
+    renderList();
+  }
 
   function opts() {
     return {
@@ -61,7 +85,7 @@
       li.append(w, seg);
       ul.appendChild(li);
     });
-    $("words-card").hidden = $("opt-card").hidden = tokens.length === 0;
+    $("words-card").hidden = $("opt-card").hidden = $("link-card").hidden = tokens.length === 0;
   }
 
   function regen() {
@@ -77,6 +101,8 @@
       : nMust > o.max
         ? "필수 단어가 " + nMust + "개인데 검색어 길이는 최대 " + o.max + "단어입니다. 필수를 줄이거나 길이를 늘리세요."
         : "만들 수 있는 검색어가 없습니다. ‘필수’나 ‘일반’ 단어가 하나 이상 있어야 합니다.";
+    readAcq();
+    buildLinks();
     renderList();
   }
 
@@ -153,6 +179,8 @@
   $("title").addEventListener("input", onTitle);
   $("clear").addEventListener("click", () => { $("title").value = ""; tokens = []; onTitle(); $("title").focus(); });
   ["reorder", "tailLast"].forEach((id) => $(id).addEventListener("change", regen));
+  $("full").addEventListener("change", relink);
+  $("acq").addEventListener("input", relink);
   // 최소 > 최대가 되면 방금 바꾼 쪽에 다른 쪽을 맞춘다
   $("min").addEventListener("change", () => { if (+$("min").value > +$("max").value) $("max").value = $("min").value; regen(); });
   $("max").addEventListener("change", () => { if (+$("max").value < +$("min").value) $("min").value = $("max").value; regen(); });

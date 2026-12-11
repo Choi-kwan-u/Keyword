@@ -90,6 +90,12 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .opt input { accent-color: var(--accent); width: 17px; height: 17px; margin: 3px 0 0; flex: none; }
 .opt small { display: block; color: var(--muted); font-size: 13px; }
 
+/* 검색 링크 */
+.acq-field { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.acq-field label { font-weight: 600; display: block; }
+.acq-field small { display: block; color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
+.hint { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
+
 /* 결과 */
 .right { min-height: 320px; padding-top: 0; }
 .result-head {
