@@ -211,6 +211,14 @@
     }
   });
 
+  $("shuffle").addEventListener("click", () => {
+    if (!list.length) return toast("섞을 링크가 없습니다");
+    if (!$("full").checked) return toast("‘자동완성형 주소’가 꺼져 있어 바뀔 게 없습니다");
+    readAcq();
+    buildLinks();   // ackey·acq·acr 을 다시 뽑는다
+    renderList();
+    toast("링크를 새로 섞었습니다");
+  });
   $("copy").addEventListener("click", () => copy(list.join("\n"), list.length.toLocaleString() + "개를 한 줄에 하나씩 복사했습니다"));
   $("copy-comma").addEventListener("click", () => copy(list.join(", "), list.length.toLocaleString() + "개를 쉼표로 이어 복사했습니다"));
   $("copy-links").addEventListener("click", () => copy(list.map(searchUrl).join("\n"), list.length.toLocaleString() + "개의 검색 링크를 복사했습니다"));
