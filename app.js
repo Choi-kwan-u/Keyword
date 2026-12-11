@@ -95,8 +95,8 @@
     const r = KW.generate(tokens, o);
     list = r.list.filter((k) => !removed.has(k));
     const note = $("note");
-    note.hidden = r.total <= LIMIT;
-    note.textContent = "전체 " + r.total.toLocaleString() + "개 중 앞 " + LIMIT.toLocaleString() + "개만 표시합니다. 검색어 길이나 단어를 줄여보세요.";
+    note.hidden = !r.capped;
+    note.textContent = "조합이 너무 많아 앞 " + LIMIT.toLocaleString() + "개만 만들었습니다. 단어 수나 ‘어순 바꾸기’를 줄이면 더 좁혀집니다.";
     const nMust = tokens.filter((t) => t.kind === "must").length;
     $("empty").textContent = !tokens.length
       ? "왼쪽에 상품명을 넣으면 여기에 검색어가 나옵니다."

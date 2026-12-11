@@ -70,24 +70,27 @@
   }
 
   // opts: {min, max, reorder, needCore, tailLast, limit}
+  // 단어 수가 많으면 조합이 폭발하므로(어순까지 켜면 n! 배), limit 개를 채우면
+  // 즉시 멈춘다. pick 은 지연 생성기라 멈추는 순간 그 이후는 계산하지 않는다.
   function generate(tokens, opts) {
     const o = Object.assign({ min: 2, max: 3, reorder: true, needCore: true, tailLast: true, limit: 5000 }, opts);
     const items = tokens.filter((x) => x.kind !== OFF);
     const must = items.filter((x) => x.kind === MUST);   // 필수: 모든 검색어에 반드시 들어감
     const out = [];
-    let total = 0;
+    let capped = false;
     const hi = Math.min(o.max, items.length);
+    outer:
     for (let n = Math.max(1, o.min); n <= hi; n++) {
       for (const c of pick(items, n, o.reorder, 0, [], [])) {
         if (must.length && !must.every((m) => c.includes(m))) continue;
         if (o.needCore && !c.some((x) => x.kind === CORE || x.kind === MUST)) continue;
         if (o.tailLast && c.some((x, i) => TAIL.has(x.text) && i !== c.length - 1)) continue;
         if (o.tailLast && n === 1 && TAIL.has(c[0].text)) continue;
-        total++;
-        if (out.length < o.limit) out.push(c.map((x) => x.text).join(" "));
+        out.push(c.map((x) => x.text).join(" "));
+        if (out.length >= o.limit) { capped = true; break outer; }   // 한도 채우면 중단
       }
     }
-    return { list: out, total };
+    return { list: out, total: out.length, capped };
   }
 
   // ── 네이버 모바일 검색 URL ───────────────────────────────────────────────
