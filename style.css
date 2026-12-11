@@ -93,6 +93,7 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 /* 검색 링크 */
 .acq-field { margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
 .acq-field label { font-weight: 600; display: block; }
+.acq-count { color: var(--accent); font-weight: 700; font-size: 13px; }
 .acq-field small { display: block; color: var(--muted); font-size: 13px; margin: 2px 0 8px; }
 .hint { margin: 10px 0 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
 

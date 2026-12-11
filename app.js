@@ -11,9 +11,11 @@
   let acqPool = [];         // 사용자가 넣은 acq 목록(한 줄에 하나)
   let linkMap = new Map();  // 검색어 -> 네이버 모바일 검색 URL (ackey 등 배정 결과)
 
-  // acq 입력칸을 읽어 목록으로
+  // acq 입력칸을 읽어 목록으로. 줄바꿈·쉼표로 나누되 공백 포함 키워드는 그대로 둔다.
   function readAcq() {
-    acqPool = $("acq").value.split(/\n/).map((s) => s.trim()).filter(Boolean);
+    acqPool = $("acq").value.split(/[\n,]/).map((s) => s.trim()).filter(Boolean);
+    const c = $("acq-count");
+    c.textContent = acqPool.length ? acqPool.length + "개" : "";
   }
 
   // 검색어마다 URL 을 만들어 둔다. ackey 는 이번 배치 안에서 유일하게,
