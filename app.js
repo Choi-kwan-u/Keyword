@@ -5,6 +5,9 @@
   const LIMIT = 5000;
   const KINDS = [["must", "필수"], ["core", "일반"], ["sub", "보조"], ["off", "제외"]];
 
+  // 네이버 모바일 통합검색 주소(검색어만 넣는다)
+  const searchUrl = (q) => "https://m.search.naver.com/search.naver?where=m&query=" + encodeURIComponent(q);
+
   let tokens = [];          // [{text, kind, custom, touched}]
   let list = [];            // 화면에 보이는 검색어
   let removed = new Set();  // 사용자가 지운 줄
@@ -99,7 +102,7 @@
       cp.addEventListener("click", () => copy(list.filter((k) => k.split(" ").length === n).join("\n"), n + "단어 검색어를 복사했습니다"));
       head.append(h, c, cp);
       const ul = document.createElement("ul");
-      ul.className = "list" + (n >= 3 ? " wide" : "");   // 긴 검색어는 2열로
+      ul.className = "list" + (n >= 3 || items.some((k) => k.length > 11) ? " wide" : "");   // 긴 검색어는 2열로
       for (const k of items) {
         const li = document.createElement("li");
         const kw = document.createElement("button");
@@ -107,7 +110,10 @@
         const del = document.createElement("button");
         del.type = "button"; del.className = "del"; del.textContent = "×"; del.title = "이 줄 지우기";
         del.setAttribute("aria-label", k + " 지우기");
-        li.append(kw, del);
+        const go = document.createElement("a");
+        go.className = "go"; go.href = searchUrl(k); go.target = "_blank"; go.rel = "noopener";
+        go.textContent = "↗"; go.title = "네이버 모바일에서 검색"; go.setAttribute("aria-label", k + " 네이버에서 검색");
+        li.append(kw, go, del);
         ul.appendChild(li);
       }
       g.append(head, ul);
@@ -177,6 +183,7 @@
 
   $("copy").addEventListener("click", () => copy(list.join("\n"), list.length.toLocaleString() + "개를 한 줄에 하나씩 복사했습니다"));
   $("copy-comma").addEventListener("click", () => copy(list.join(", "), list.length.toLocaleString() + "개를 쉼표로 이어 복사했습니다"));
+  $("copy-links").addEventListener("click", () => copy(list.map(searchUrl).join("\n"), list.length.toLocaleString() + "개의 검색 링크를 복사했습니다"));
   $("save").addEventListener("click", () => {
     if (!list.length) return toast("저장할 검색어가 없습니다");
     const a = document.createElement("a");

@@ -111,6 +111,9 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
 .list li { display: flex; align-items: center; break-inside: avoid; border-radius: 6px; }
 .list li:hover { background: var(--hover); }
 .list .kw { flex: 1; min-width: 0; text-align: left; border: 0; background: none; padding: 5px 8px; white-space: normal; }
+.list .go { color: var(--muted); text-decoration: none; padding: 2px 6px; visibility: hidden; }
+.list .go:hover { color: var(--accent); }
+.list li:hover .go, .list .go:focus-visible { visibility: visible; }
 .list .del { border: 0; background: none; color: var(--muted); padding: 2px 8px; visibility: hidden; }
 .list li:hover .del, .list .del:focus-visible { visibility: visible; }
 .list .del:hover { color: #dc2626; }
@@ -129,5 +132,5 @@ button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); o
   .left { position: static; max-height: none; overflow: visible; }
   .actions { width: 100%; }
   .actions button { flex: 1; padding: 8px 6px; font-size: 14px; }
-  .list .del { visibility: visible; }
+  .list .del, .list .go { visibility: visible; }
 }
